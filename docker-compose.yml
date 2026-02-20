@@ -1,0 +1,29 @@
+services:
+  worker1:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: ["python", "src/worker.py", "--host", "0.0.0.0", "--port", "9101"]
+    ports:
+      - "9101:9101"
+  worker2:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: ["python", "src/worker.py", "--host", "0.0.0.0", "--port", "9102"]
+    ports:
+      - "9102:9102"
+  coordinator:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: ["python", "src/coordinator.py", "--host", "0.0.0.0", "--port", "9000",
+              "--worker", "worker1:9101", "--worker", "worker2:9102"]
+    ports:
+      - "9000:9000"
+    depends_on:
+      - worker1
+      - worker2
